@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="uz" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Assistant — Zamonaviy Sun'iy Intellekt Platformasi</title>
+  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="responsive.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Mobil yon panel foni -->
+    <div id="sidebarOverlay" class="sidebar-overlay" aria-hidden="true"></div>
+
+    <!-- Yon panel (Chat tarixi va boshqaruv) -->
+    <aside id="sidebar" class="sidebar" aria-label="Chat tarixi va menyu">
+      <div class="sidebar-header">
+        <div class="brand">
+          <span class="brand-badge">AI</span>
+          <div>
+            <h1 class="brand-title">AI Assistant</h1>
+            <span id="providerStatusBadge" class="status-pill status-demo">Demo rejim</span>
+          </div>
+        </div>
+        <button id="closeSidebarBtn" class="icon-btn mobile-only" type="button" title="Menyuni yopish">✕</button>
+      </div>
+
+      <button id="newChatBtn" class="new-chat-btn" type="button">
+        <span>＋</span>
+        <span>Yangi suhbat</span>
+      </button>
+
+      <div class="sidebar-section-title">Saqlangan suhbatlar</div>
+      <div id="chatHistoryList" class="chat-history-list" role="list"></div>
+
+      <div class="sidebar-footer">
+        <button id="openApiModalBtn" class="secondary-btn" type="button">
+          <span>🔌</span>
+          <span>API Sozlamalari</span>
+        </button>
+        <button id="themeToggleBtn" class="secondary-btn" type="button">
+          <span id="themeIcon">☀️</span>
+          <span id="themeLabel">Light mode</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Asosiy ish maydoni -->
+    <main class="main-workspace">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button id="openSidebarBtn" class="icon-btn" type="button" title="Menyuni ochish">☰</button>
+          <div>
+            <h2 id="currentChatTitle" class="current-chat-title">Yangi suhbat</h2>
+            <p id="activeModeHint" class="active-mode-hint">Rejim: AI bilan chat • API ulanmagan (Demo javoblar ko‘rsatiladi)</p>
+          </div>
+        </div>
+
+        <div class="topbar-right">
+          <button id="deleteChatBtn" class="danger-ghost-btn" type="button" title="Joriy chatni o'chirish">
+            <span>🗑️</span>
+            <span class="hide-sm">Chatni o'chirish</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- 14 ta imkoniyat uchun rejimlar paneli -->
+      <section class="capabilities-bar" aria-label="AI imkoniyatlari">
+        <div id="modeChips" class="mode-chips" role="tablist">
+          <button class="mode-chip active" data-mode="chat" type="button">1. AI Chat</button>
+          <button class="mode-chip" data-mode="qa" type="button">2. Savol-javob</button>
+          <button class="mode-chip" data-mode="write" type="button">3. Matn yozish</button>
+          <button class="mode-chip" data-mode="translate" type="button">4. Tarjima qilish</button>
+          <button class="mode-chip" data-mode="summarize" type="button">5. Qisqartirish</button>
+          <button class="mode-chip" data-mode="code" type="button">6. Kod yozish</button>
+          <button class="mode-chip" data-mode="math" type="button">7. Matematika</button>
+        </div>
+
+        <!-- Tarjima va matn parametrlari -->
+        <div id="toolOptionsBar" class="tool-options-bar">
+          <label id="translateLangGroup" class="option-inline hidden">
+            <span>Til:</span>
+            <select id="targetLangSelect" class="mini-select">
+              <option value="Inglizcha">Inglizcha</option>
+              <option value="O'zbekcha">O'zbekcha</option>
+              <option value="Ruscha">Ruscha</option>
+              <option value="Nemischa">Nemischa</option>
+              <option value="Turkcha">Turkcha</option>
+            </select>
+          </label>
+
+          <label id="toneGroup" class="option-inline">
+            <span>Uslub:</span>
+            <select id="styleToneSelect" class="mini-select">
+              <option value="Rasmiy va aniq">Rasmiy va aniq</option>
+              <option value="Do'stona va sodda">Do'stona va sodda</option>
+              <option value="Qisqa va lo'nda">Qisqa va lo'nda</option>
+              <option value="Ijodiy">Ijodiy</option>
+            </select>
+          </label>
+        </div>
+      </section>
+
+      <!-- Xabarlar oynasi -->
+      <section id="messagesContainer" class="messages-container" aria-live="polite">
+        <div id="welcomeScreen" class="welcome-screen">
+          <div class="welcome-badge">AI Assistant Workspace</div>
+          <h3>Sizga qanday yordam bera olaman?</h3>
+          <p>
+            Chat, savol-javob, matn yozish, tarjima, qisqartirish, kod yozish va matematik masalalar bilan ishlang.
+            Ovozli xabar yuborishingiz yoki API ulab haqiqiy modeldan javob olishingiz mumkin.
+          </p>
+
+          <div class="starter-grid">
+            <button class="starter-card" data-starter-mode="translate" data-starter-prompt="Salom! Bugungi uchrashuvni 15:00 ga ko'chiramiz." type="button">
+              <strong>4. Matnni tarjima qilish</strong>
+              <span>Matnni tanlangan tilga tarjima qilish</span>
+            </button>
+            <button class="starter-card" data-starter-mode="summarize" data-starter-prompt="Sun'iy intellekt ta'lim, dasturlash, tibbiyot va biznes jarayonlarini tezlashtirmoqda, biroq ma'lumotlar xavfsizligi va aniqlik nazorati muhim bo'lib qolmoqda." type="button">
+              <strong>5. Matnni qisqartirish</strong>
+              <span>Uzun matndan asosiy fikrlarni ajratish</span>
+            </button>
+            <button class="starter-card" data-starter-mode="code" data-starter-prompt="JavaScript'da massiv ichidan juft sonlarni filtrlab, kvadratga oshiruvchi funksiya yoz." type="button">
+              <strong>6. Kod yozish yordamchisi</strong>
+              <span>Funksiya, algoritm yoki xato tahlili</span>
+            </button>
+            <button class="starter-card" data-starter-mode="math" type="button" data-starter-prompt="2x + 14 = 38 tenglamani yech va bosqichlarini tushuntir.">
+              <strong>7. Matematik masalalar</strong>
+              <span>Tenglama va masalalarni bosqichma-bosqich yechish</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Ovozli xabar holati -->
+      <div id="voiceBanner" class="voice-banner hidden">
+        <span class="pulse-dot"></span>
+        <span id="voiceStatusText">Mikrofon faol — gapiring...</span>
+        <button id="stopVoiceBtn" class="mini-btn" type="button">To'xtatish</button>
+      </div>
+
+      <!-- Xabar yuborish maydoni -->
+      <footer class="composer-wrap">
+        <form id="composerForm" class="composer-box">
+          <textarea
+            id="promptInput"
+            rows="1"
+            placeholder="Xabar yozing yoki savol bering... (Yuborish: Enter, Yangi qator: Shift+Enter)"
+            required
+          ></textarea>
+
+          <div class="composer-actions">
+            <button id="voiceBtn" class="icon-btn voice-btn" type="button" title="Ovozli xabar">
+              🎤
+            </button>
+            <button id="sendBtn" class="send-btn" type="submit" title="Yuborish">
+              Yuborish ➤
+            </button>
+          </div>
+        </form>
+        <div class="composer-disclaimer">
+          API ulanmagan holatda tizim javoblarni <strong>Demo javob (API ulanmagan)</strong> belgisi bilan qaytaradi — haqiqiy AI javob o‘rnida taqdim etilmaydi.
+        </div>
+      </footer>
+    </main>
+  </div>
+
+  <!-- API Sozlamalari Modali -->
+  <div id="apiModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="apiModalTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="apiModalTitle">API Ulash Sozlamalari</h3>
+        <button id="closeApiModalBtn" class="icon-btn" type="button">✕</button>
+      </div>
+
+      <p class="modal-desc">
+        Haqiqiy AI modelga ulanish uchun Endpoint URL, Model nomi va API Key kiriting.
+        API sozlanmasa yoki so‘rov bajarilmasa, tizim buni aniq <strong>Demo javob</strong> sifatida ko‘rsatadi.
+      </p>
+
+      <form id="apiSettingsForm" class="modal-form">
+        <label class="field-group">
+          <span>Provayder turi</span>
+          <select id="apiProviderType" class="text-input">
+            <option value="demo">Demo rejim (API ulanmagan)</option>
+            <option value="custom_rest">Haqiqiy REST API (OpenAI-compatible / Custom Endpoint)</option>
+          </select>
+        </label>
+
+        <label class="field-group">
+          <span>API Endpoint URL</span>
+          <input
+            id="apiEndpointInput"
+            class="text-input"
+            type="url"
+            placeholder="https://api.example.com/v1/chat/completions"
+          />
+        </label>
+
+        <label class="field-group">
+          <span>Model nomi</span>
+          <input
+            id="apiModelInput"
+            class="text-input"
+            type="text"
+            placeholder="masalan: gpt-4o-mini yoki sizning modelingiz"
+          />
+        </label>
+
+        <label class="field-group">
+          <span>API Key (Bearer Token)</span>
+          <input
+            id="apiKeyInput"
+            class="text-input"
+            type="password"
+            placeholder="sk-..."
+            autocomplete="off"
+          />
+        </label>
+
+        <div class="modal-footer">
+          <button id="clearApiBtn" class="secondary-btn" type="button">API'ni uzish (Demo)</button>
+          <button class="send-btn" type="submit">Saqlash</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
